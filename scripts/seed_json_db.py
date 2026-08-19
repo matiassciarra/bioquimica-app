@@ -18,7 +18,8 @@ def seed_db():
     json_path = os.path.join(os.path.dirname(__file__), '..', 'data', 'all_practices.json')
     
     try:
-        with open(json_path, 'r', encoding='utf-8') as f:
+        # PowerShell redirects output in UTF-16 LE by default
+        with open(json_path, 'r', encoding='utf-16') as f:
             data = json.load(f)
             
         print(f"Loaded {len(data)} practices from JSON.")
