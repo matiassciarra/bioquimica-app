@@ -35,16 +35,25 @@ try:
                 name VARCHAR NOT NULL,
                 ub_units FLOAT NOT NULL,
                 category VARCHAR,
-                preanalytical_instructions VARCHAR
+                preanalytical_instructions VARCHAR,
+                aliases VARCHAR[],
+                is_active BOOLEAN DEFAULT true
             );
         '''))
         # Clear existing to avoid duplicates
         conn.execute(text("TRUNCATE TABLE nomenclador_febico RESTART IDENTITY;"))
-        # Run inserts
-        conn.execute(text(sql_commands))
+        
+        # Run inserts one by one to avoid syntax errors from pg_dump headers
+        inserts_count = 0
+        for line in sql_commands.split(';'):
+            line = line.strip()
+            if line.startswith('INSERT INTO'):
+                conn.execute(text(line))
+                inserts_count += 1
+                
         conn.commit()
     
-    print("Database restoration successful! All practices have been loaded.")
+    print(f"Database restoration successful! {inserts_count} practices have been loaded.")
     
 except Exception as e:
     print(f"Error restoring database: {e}")
